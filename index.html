@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All In One Tool</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: #05050a;
+      color: #f4f4ff;
+      padding: 16px;
+      background-image:
+        radial-gradient(circle at 0% 0%, rgba(0, 245, 212, 0.16), transparent 40%),
+        radial-gradient(circle at 100% 20%, rgba(247, 37, 133, 0.16), transparent 42%);
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .nav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(16, 16, 30, 0.92);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.08);
+      border-radius: 18px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    h1 { font-size: 19px; font-weight: 900; color: #00f5d4; }
+    .sub { font-size: 12px; color: #a5a6c4; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: flex-end; }
+    input.q {
+      background: #0b0b16; color: #fff; border: 1px solid #2a2a4a;
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; min-width: 180px; outline: none;
+    }
+    input.q:focus { border-color: #00f5d4; }
+    button {
+      background: linear-gradient(90deg, #00f5d4, #00bbf9);
+      color: #05050a; font-weight: 800; font-size: 13px;
+      border: none; border-radius: 10px; padding: 10px 14px; cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.ghost {
+      background: #17172b; color: #e2e8f0; border: 1px solid #2e2e52;
+    }
+    button.pink {
+      background: linear-gradient(90deg, #f72585, #b5179e);
+      color: #fff;
+    }
+    .bento {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px;
+    }
+    .tile {
+      background: #10101e; border: 1px solid #252542; border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .tile:hover { border-color: #f72585; box-shadow: 0 0 20px rgba(247, 37, 133, 0.14); }
+    .tag {
+      display: inline-block; font-size: 11px; font-weight: 700; color: #00f5d4;
+      background: rgba(0, 245, 212, 0.12); border: 1px solid rgba(0, 245, 212, 0.28);
+      padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .tile h2 { font-size: 16px; margin-bottom: 6px; }
+    .tile p { font-size: 12.5px; color: #b4b5d1; line-height: 1.45; }
+    .panel {
+      display: none; background: #10101e; border: 1px solid #2a2a4a;
+      border-radius: 18px; padding: 18px;
+    }
+    .panel.show { display: block; }
+    .panel-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #242440;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .card-box { background: #090912; border: 1px solid #22223d; border-radius: 12px; padding: 12px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input[type="url"], input[type="file"], input[type="range"] { width: 100%; }
+    input[type="url"] {
+      background: #121224; color: #fff; border: 1px solid #2d2d52;
+      border-radius: 10px; padding: 11px 12px; font-size: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .status-bar {
+      font-size: 12px; color: #00f5d4; background: rgba(0, 245, 212, 0.08);
+      border: 1px solid rgba(0, 245, 212, 0.25); padding: 10px 12px; border-radius: 10px;
+    }
+    .checker-wrap {
+      width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #2f2f56;
+      background-color: #1a1a24;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.09) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.09) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.09) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.09) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      display: none;
+    }
+    .checker-wrap.show { display: block; }
+    .checker-wrap img { display: block; width: 100%; height: auto; }
+    .compare-box {
+      position: relative; width: 100%; border-radius: 12px; overflow: hidden;
+      background: #05050a; border: 1px solid #282848; margin-top: 6px;
+      touch-action: none; user-select: none;
+    }
+    .compare-box canvas { display: block; width: 100%; height: auto; }
+    .compare-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none;
+      background: rgba(5, 5, 10, 0.84); color: #00f5d4; border: 1px solid rgba(0,245,212,0.35);
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+    }
+    .drag-handle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 3; width: 40px; height: 40px; border-radius: 999px;
+      background: #00f5d4; color: #05050a; font-weight: 900; font-size: 14px;
+      display: grid; place-items: center; pointer-events: none;
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.65); border: 2px solid #05050a;
+      will-change: left;
+    }
+    .box-out {
+      background: #06060e; border: 1px solid #262645; border-radius: 12px;
+      padding: 12px; font-size: 13px; white-space: pre-wrap; word-break: break-word;
+    }
+    .snap-card {
+      display: none; background: #090912; border: 1px solid rgba(0, 245, 212, 0.35);
+      border-radius: 14px; padding: 14px; gap: 12px; flex-direction: column;
+    }
+    .snap-card.show { display: flex; }
+    .snap-meta {
+      font-size: 12px; color: #cbd5e1; line-height: 1.5; background: #06060e;
+      border: 1px solid #1e1e36; border-radius: 10px; padding: 10px; word-break: break-all;
+    }
+    .pill {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px;
+      border-radius: 999px; background: rgba(247, 37, 133, 0.16); color: #ff70b8;
+      border: 1px solid rgba(247, 37, 133, 0.35);
+    }
+    .hint { font-size: 11.5px; color: #94a3b8; line-height: 1.45; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <div>
+        <h1>ALL IN ONE TOOL</h1>
+        <div class="sub">Auto Remove BG (Vercel API), Wink HD 60FPS, SnapTik Tool & Generator</div>
+      </div>
+      <div class="controls">
+        <input id="cari" class="q" type="text" placeholder="Filter fitur..." />
+        <button class="ghost" id="btnMenu">Menu Utama</button>
+      </div>
+    </header>
+
+    <div id="menuView" class="bento">
+      <div class="tile" data-key="hd wink detail tajam clarity before after geser">
+        <div>
+          <span class="tag">01 • WINK HD</span>
+          <h2>Penghalus HD Foto (Wink Style)</h2>
+          <p>Geser Before / After mulus 60FPS di atas gambar, atur detail, smooth, lalu unduh HD.</p>
+        </div>
+        <button class="go" data-p="pHd">Buka Tool</button>
+      </div>
+
+      <div class="tile" data-key="hapus background bg otomatis ai api vercel">
+        <div>
+          <span class="tag">02 • AUTO BG</span>
+          <h2>Hapus Background Otomatis</h2>
+          <p>Kirim foto ke endpoint <code>/api/remove-bg</code> di Vercel dan unduh hasil PNG transparan.</p>
+        </div>
+        <button class="go" data-p="pBg">Buka Tool</button>
+      </div>
+
+      <div class="tile" data-key="snaptik link video url tiktok">
+        <div>
+          <span class="tag">03 • SNAPTik</span>
+          <h2>SnapTik Link Tool</h2>
+          <p>Proses link TikTok/video, deteksi ID video, lalu salin link bersih atau buka tab baru.</p>
+        </div>
+        <button class="go" data-p="pSnap">Buka Tool</button>
+      </div>
+
+      <div class="tile" data-key="password uuid generator">
+        <div>
+          <span class="tag">04 • GEN</span>
+          <h2>Password & UUID</h2>
+          <p>Buat kata sandi acak atau UUID v4 dalam satu ketukan.</p>
+        </div>
+        <button class="go" data-p="pGen">Buka Tool</button>
+      </div>
+    </div>
+
+    <section id="pHd" class="panel">
+      <div class="panel-top">
+        <h2>Penghalus HD Foto (Wink Style)</h2>
+        <button class="ghost back">← Kembali</button>
+      </div>
+      <div class="stack">
+        <div class="card-box">
+          <label>Pilih Foto</label>
+          <input type="file" id="hdFile" accept="image/*" />
+        </div>
+
+        <div class="card-box">
+          <label>HD Detail / Sharpen: <span id="sharpNum">70</span>%</label>
+          <input type="range" id="sharpRange" min="0" max="150" value="70" />
+
+          <label style="margin-top:10px;">Smooth / Denoise: <span id="smoothNum">25</span>%</label>
+          <input type="range" id="smoothRange" min="0" max="100" value="25" />
+
+          <label style="margin-top:10px;">Clarity & Tone: <span id="toneNum">112</span>%</label>
+          <input type="range" id="toneRange" min="85" max="145" value="112" />
+
+          <label style="margin-top:12px;color:#00f5d4;">Posisi Geser Before / After: <span id="splitNum">50</span>%</label>
+          <input type="range" id="splitRange" min="0" max="100" value="50" />
+          <div class="hint">Geser langsung tombol <b>↔</b> di atas foto biar mulus. Kiri = Hasil HD, Kanan = Asli.</div>
+        </div>
+
+        <div class="row">
+          <button id="hdUnduh">Unduh Hasil HD Penuh</button>
+          <button class="ghost" id="hdReset">Reset Preset Wink</button>
+        </div>
+
+        <div class="compare-box" id="compareBox">
+          <span class="compare-badge" id="splitLabel">HD 50% | ASLI 50%</span>
+          <div class="drag-handle" id="dragHandle">↔</div>
+          <canvas id="hdCv"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="pBg" class="panel">
+      <div class="panel-top">
+        <h2>Hapus Background Otomatis</h2>
+        <button class="ghost back">← Kembali</button>
+      </div>
+      <div class="stack">
+        <div class="card-box">
+          <label>Pilih Foto</label>
+          <input type="file" id="bgFile" accept="image/*" />
+          <div class="hint">Membutuhkan proyek yang sudah di-deploy ke Vercel dengan <code>/api/remove-bg</code> dan <code>REMOVE_BG_API_KEY</code>.</div>
+        </div>
+
+        <div class="row">
+          <button id="btnRemoveBg" disabled>Hapus Background Otomatis</button>
+          <button id="btnDownloadBg" class="ghost" disabled>Unduh PNG</button>
+        </div>
+
+        <div class="status-bar" id="bgStatus">Pilih foto terlebih dahulu.</div>
+
+        <div class="checker-wrap" id="bgPreviewWrap">
+          <img id="bgPreviewImg" alt="Preview Hapus Background" />
+        </div>
+      </div>
+    </section>
+
+    <section id="pSnap" class="panel">
+      <div class="panel-top">
+        <h2>SnapTik Link Tool</h2>
+        <button class="ghost back">← Kembali</button>
+      </div>
+      <div class="stack">
+        <div class="card-box">
+          <label>Tempel Link TikTok / Video</label>
+          <div class="row">
+            <input type="url" id="snapLink" placeholder="https://vt.tiktok.com/... atau https://www.tiktok.com/@user/video/..." style="flex:1;min-width:200px;" />
+            <button id="snapProses" class="pink">Proses Link</button>
+            <button id="snapTempel" class="ghost">Tempel</button>
+          </div>
+        </div>
+
+        <div id="snapCard" class="snap-card">
+          <div class="row" style="justify-content:space-between;">
+            <span class="pill" id="snapBadge">SIAP</span>
+            <span class="hint" id="snapIdLabel">ID Video: -</span>
+          </div>
+          <div class="snap-meta" id="snapMeta">Belum ada data.</div>
+          <div class="row">
+            <button id="snapCopyClean">Salin Link Bersih</button>
+            <button class="ghost" id="snapOpenMedia">Buka Link Video</button>
+            <button class="ghost" id="snapClear">Bersihkan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pGen" class="panel">
+      <div class="panel-top">
+        <h2>Password & UUID</h2>
+        <button class="ghost back">← Kembali</button>
+      </div>
+      <div class="stack">
+        <div class="card-box">
+          <label>Panjang Password: <span id="pNum">16</span></label>
+          <input type="range" id="pRange" min="8" max="40" value="16" />
+        </div>
+        <div class="row">
+          <button id="buatPw">Buat Password</button>
+          <button class="ghost" id="buatUuid">Buat UUID v4</button>
+        </div>
+        <div class="box-out" id="genHasil">Hasil akan tampil di sini.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const menuView = document.getElementById('menuView');
+    const panels = document.querySelectorAll('.panel');
+
+    function keMenu() {
+      panels.forEach(p => p.classList.remove('show'));
+      menuView.style.display = 'grid';
+    }
+
+    function bukaPanel(id) {
+      menuView.style.display = 'none';
+      panels.forEach(p => p.classList.remove('show'));
+      document.getElementById(id)?.classList.add('show');
+    }
+
+    document.getElementById('btnMenu').addEventListener('click', keMenu);
+    document.querySelectorAll('.back').forEach(b => b.addEventListener('click', keMenu));
+    document.querySelectorAll('.go').forEach(b => b.addEventListener('click', () => bukaPanel(b.dataset.p)));
+
+    document.getElementById('cari').addEventListener('input', e => {
+      const k = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.tile').forEach(t => {
+        const txt = (t.dataset.key || '') + ' ' + t.textContent.toLowerCase();
+        t.style.display = (!k || txt.includes(k)) ? '' : 'none';
+      });
+    });
+
+    // SMOOTH WINK HD ENHANCER
+    const hdCv = document.getElementById('hdCv');
+    const hdCtx = hdCv.getContext('2d');
+    const compareBox = document.getElementById('compareBox');
+    const dragHandle = document.getElementById('dragHandle');
+    const splitRange = document.getElementById('splitRange');
+    const splitLabel = document.getElementById('splitLabel');
+
+    const fullOrigCanvas = document.createElement('canvas');
+    const fullOrigCtx = fullOrigCanvas.getContext('2d', { willReadFrequently: true });
+
+    const origCanvas = document.createElement('canvas');
+    const origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
+    const enhancedCanvas = document.createElement('canvas');
+    const blurCanvas = document.createElement('canvas');
+
+    let hdLoaded = false;
+    let isDraggingSplit = false;
+    let rafId = null;
+
+    function computeEnhancedOnCanvases(srcCv, dstCv, tmpBlurCv) {
+      const w = srcCv.width;
+      const h = srcCv.height;
+      dstCv.width = w;
+      dstCv.height = h;
+      tmpBlurCv.width = w;
+      tmpBlurCv.height = h;
+
+      const dCtx = dstCv.getContext('2d', { willReadFrequently: true });
+      const bCtx = tmpBlurCv.getContext('2d', { willReadFrequently: true });
+
+      const sharpAmt = Number(document.getElementById('sharpRange').value) / 100;
+      const smoothAmt = Number(document.getElementById('smoothRange').value) / 100;
+      const toneAmt = Number(document.getElementById('toneRange').value);
+
+      dCtx.clearRect(0, 0, w, h);
+      dCtx.filter = `contrast(${toneAmt}%) brightness(103%) saturate(108%)`;
+      dCtx.drawImage(srcCv, 0, 0, w, h);
+      dCtx.filter = 'none';
+
+      bCtx.clearRect(0, 0, w, h);
+      const blurPx = Math.max(0.6, smoothAmt * 2.0);
+      bCtx.filter = `blur(${blurPx}px)`;
+      bCtx.drawImage(srcCv, 0, 0, w, h);
+      bCtx.filter = 'none';
+
+      const baseImg = dCtx.getImageData(0, 0, w, h);
+      const blurImg = bCtx.getImageData(0, 0, w, h);
+      const outImg = dCtx.createImageData(w, h);
+
+      const b = baseImg.data;
+      const bl = blurImg.data;
+      const o = outImg.data;
+
+      for (let i = 0; i < b.length; i += 4) {
+        const denoisedR = b[i] * (1 - smoothAmt * 0.45) + bl[i] * (smoothAmt * 0.45);
+        const denoisedG = b[i + 1] * (1 - smoothAmt * 0.45) + bl[i + 1] * (smoothAmt * 0.45);
+        const denoisedB = b[i + 2] * (1 - smoothAmt * 0.45) + bl[i + 2] * (smoothAmt * 0.45);
+
+        const detailR = denoisedR - bl[i];
+        const detailG = denoisedG - bl[i + 1];
+        const detailB = denoisedB - bl[i + 2];
+
+        o[i] = Math.min(255, Math.max(0, denoisedR + detailR * sharpAmt * 1.4));
+        o[i + 1] = Math.min(255, Math.max(0, denoisedG + detailG * sharpAmt * 1.4));
+        o[i + 2] = Math.min(255, Math.max(0, denoisedB + detailB * sharpAmt * 1.4));
+        o[i + 3] = b[i + 3];
+      }
+
+      dCtx.putImageData(outImg, 0, 0);
+    }
+
+    function rebuildPreviewEffect() {
+      if (!hdLoaded) return;
+      computeEnhancedOnCanvases(origCanvas, enhancedCanvas, blurCanvas);
+      scheduleSplitDraw();
+    }
+
+    function drawSplitNow() {
+      rafId = null;
+      const sp = Number(splitRange.value);
+      document.getElementById('splitNum').textContent = sp;
+      splitLabel.textContent = `HD ${sp}% | ASLI ${100 - sp}%`;
+      dragHandle.style.left = `${sp}%`;
+
+      if (!hdLoaded) return;
+
+      const w = origCanvas.width;
+      const h = origCanvas.height;
+      if (hdCv.width !== w || hdCv.height !== h) {
+        hdCv.width = w;
+        hdCv.height = h;
+      }
+
+      const splitX = Math.round((sp / 100) * w);
+
+      hdCtx.clearRect(0, 0, w, h);
+      hdCtx.drawImage(origCanvas, 0, 0, w, h);
+
+      if (splitX > 0) {
+        hdCtx.save();
+        hdCtx.beginPath();
+        hdCtx.rect(0, 0, splitX, h);
+        hdCtx.clip();
+        hdCtx.drawImage(enhancedCanvas, 0, 0, w, h);
+        hdCtx.restore();
+      }
+
+      hdCtx.save();
+      hdCtx.strokeStyle = '#00f5d4';
+      hdCtx.lineWidth = Math.max(2, Math.round(w / 320));
+      hdCtx.beginPath();
+      hdCtx.moveTo(splitX, 0);
+      hdCtx.lineTo(splitX, h);
+      hdCtx.stroke();
+      hdCtx.restore();
+    }
+
+    function scheduleSplitDraw() {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(drawSplitNow);
+    }
+
+    function setSplitFromClientX(clientX) {
+      if (!hdLoaded) return;
+      const rect = compareBox.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = (clientX - rect.left) / rect.width;
+      const clampedPct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+      if (Number(splitRange.value) !== clampedPct) {
+        splitRange.value = clampedPct;
+        scheduleSplitDraw();
+      }
+    }
+
+    compareBox.addEventListener('pointerdown', e => {
+      if (!hdLoaded) return;
+      isDraggingSplit = true;
+      compareBox.setPointerCapture?.(e.pointerId);
+      setSplitFromClientX(e.clientX);
+    });
+
+    compareBox.addEventListener('pointermove', e => {
+      if (!isDraggingSplit) return;
+      setSplitFromClientX(e.clientX);
+    });
+
+    function stopDraggingSplit(e) {
+      if (!isDraggingSplit) return;
+      isDraggingSplit = false;
+      if (e && e.pointerId !== undefined) {
+        compareBox.releasePointerCapture?.(e.pointerId);
+      }
+    }
+
+    compareBox.addEventListener('pointerup', stopDraggingSplit);
+    compareBox.addEventListener('pointercancel', stopDraggingSplit);
+
+    document.getElementById('hdFile').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const fullMax = 1280;
+        const fullScale = img.width > fullMax ? fullMax / img.width : 1;
+        fullOrigCanvas.width = Math.round(img.width * fullScale);
+        fullOrigCanvas.height = Math.round(img.height * fullScale);
+        fullOrigCtx.clearRect(0, 0, fullOrigCanvas.width, fullOrigCanvas.height);
+        fullOrigCtx.drawImage(img, 0, 0, fullOrigCanvas.width, fullOrigCanvas.height);
+
+        const prevMax = 760;
+        const prevScale = img.width > prevMax ? prevMax / img.width : 1;
+        origCanvas.width = Math.round(img.width * prevScale);
+        origCanvas.height = Math.round(img.height * prevScale);
+        origCtx.clearRect(0, 0, origCanvas.width, origCanvas.height);
+        origCtx.drawImage(img, 0, 0, origCanvas.width, origCanvas.height);
+
+        hdLoaded = true;
+        rebuildPreviewEffect();
+      };
+      img.src = URL.createObjectURL(f);
+    });
+
+    ['sharpRange', 'smoothRange', 'toneRange'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById('sharpNum').textContent = document.getElementById('sharpRange').value;
+        document.getElementById('smoothNum').textContent = document.getElementById('smoothRange').value;
+        document.getElementById('toneNum').textContent = document.getElementById('toneRange').value;
+        rebuildPreviewEffect();
+      });
+    });
+
+    splitRange.addEventListener('input', scheduleSplitDraw);
+
+    document.getElementById('hdReset').addEventListener('click', () => {
+      document.getElementById('sharpRange').value = 70;
+      document.getElementById('smoothRange').value = 25;
+      document.getElementById('toneRange').value = 112;
+      document.getElementById('sharpNum').textContent = '70';
+      document.getElementById('smoothNum').textContent = '25';
+      document.getElementById('toneNum').textContent = '112';
+      splitRange.value = 50;
+      rebuildPreviewEffect();
+    });
+
+    document.getElementById('hdUnduh').addEventListener('click', () => {
+      if (!hdLoaded) return;
+      const exportCv = document.createElement('canvas');
+      const exportBlurCv = document.createElement('canvas');
+      computeEnhancedOnCanvases(fullOrigCanvas, exportCv, exportBlurCv);
+      const a = document.createElement('a');
+      a.download = 'wink-style-hd.png';
+      a.href = exportCv.toDataURL('image/png');
+      a.click();
+    });
+
+    // AUTO REMOVE BG VIA /api/remove-bg (BASE64 JSON)
+    const bgFileInput = document.getElementById('bgFile');
+    const btnRemoveBg = document.getElementById('btnRemoveBg');
+    const btnDownloadBg = document.getElementById('btnDownloadBg');
+    const bgStatus = document.getElementById('bgStatus');
+    const bgPreviewWrap = document.getElementById('bgPreviewWrap');
+    const bgPreviewImg = document.getElementById('bgPreviewImg');
+
+    let selectedBgFile = null;
+    let bgResultUrl = '';
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bgFileInput.addEventListener('change', (e) => {
+      selectedBgFile = e.target.files[0] || null;
+      if (!selectedBgFile) {
+        btnRemoveBg.disabled = true;
+        btnDownloadBg.disabled = true;
+        bgStatus.textContent = 'Pilih foto terlebih dahulu.';
+        return;
+      }
+
+      if (bgResultUrl) {
+        URL.revokeObjectURL(bgResultUrl);
+        bgResultUrl = '';
+      }
+      btnDownloadBg.disabled = true;
+      btnRemoveBg.disabled = false;
+      bgPreviewImg.src = URL.createObjectURL(selectedBgFile);
+      bgPreviewWrap.classList.add('show');
+      bgStatus.textContent = `Foto dipilih: ${selectedBgFile.name}. Klik "Hapus Background Otomatis".`;
+    });
+
+    btnRemoveBg.addEventListener('click', async () => {
+      if (!selectedBgFile) return;
+
+      btnRemoveBg.disabled = true;
+      btnDownloadBg.disabled = true;
+      bgStatus.textContent = 'Mengirim gambar ke /api/remove-bg...';
+
+      try {
+        const imageBase64 = await fileToBase64(selectedBgFile);
+        const res = await fetch('/api/remove-bg', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64 }),
+        });
+
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson.error) errMsg = errJson.error;
+          } catch {}
+          throw new Error(errMsg);
+        }
+
+        const outBlob = await res.blob();
+        if (bgResultUrl) URL.revokeObjectURL(bgResultUrl);
+        bgResultUrl = URL.createObjectURL(outBlob);
+
+        bgPreviewImg.src = bgResultUrl;
+        bgPreviewWrap.classList.add('show');
+        btnDownloadBg.disabled = false;
+        bgStatus.textContent = 'Selesai! Background berhasil dihapus.';
+      } catch (err) {
+        bgStatus.textContent = `Gagal: ${err.message}`;
+      } finally {
+        btnRemoveBg.disabled = false;
+      }
+    });
+
+    btnDownloadBg.addEventListener('click', () => {
+      if (!bgResultUrl) return;
+      const a = document.createElement('a');
+      a.href = bgResultUrl;
+      a.download = 'cutout-transparan.png';
+      a.click();
+    });
+
+    // SNAP LINK TOOL
+    const snapInput = document.getElementById('snapLink');
+    const snapCard = document.getElementById('snapCard');
+    const snapBadge = document.getElementById('snapBadge');
+    const snapIdLabel = document.getElementById('snapIdLabel');
+    const snapMeta = document.getElementById('snapMeta');
+
+    let currentCleanUrl = '';
+
+    function parseSnapInput(raw) {
+      const text = (raw || '').trim();
+      if (!text) return { ok: false, msg: 'Tempelkan link video terlebih dahulu.' };
+      const matched = text.match(/https?:\/\/[^\s]+/i);
+      const candidate = matched ? matched[0] : (/^[^\s]+\.[^\s]+/.test(text) ? 'https://' + text : text);
+      try {
+        const u = new URL(candidate);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+          return { ok: false, msg: 'Hanya mendukung link http:// atau https://.' };
+        }
+        const host = u.hostname.toLowerCase();
+        const isTikTok = host.includes('tiktok.com');
+        const idMatch = u.pathname.match(/\/video\/(\d+)|\/photo\/(\d+)/i);
+        const videoId = idMatch ? (idMatch[1] || idMatch[2]) : (isTikTok ? 'Short / Direct Link' : '-');
+        const cleanUrl = `${u.origin}${u.pathname}`;
+        return { ok: true, cleanUrl, fullUrl: u.href, host: u.hostname, isTikTok, videoId };
+      } catch {
+        return { ok: false, msg: 'Format link tidak valid.' };
+      }
+    }
+
+    document.getElementById('snapProses').addEventListener('click', () => {
+      const info = parseSnapInput(snapInput.value);
+      snapCard.classList.add('show');
+      if (!info.ok) {
+        currentCleanUrl = '';
+        snapBadge.textContent = 'INVALID';
+        snapIdLabel.textContent = 'ID Video: -';
+        snapMeta.textContent = info.msg;
+        return;
+      }
+
+      currentCleanUrl = info.cleanUrl;
+      snapInput.value = info.cleanUrl;
+      snapBadge.textContent = info.isTikTok ? 'TIKTOK LINK READY' : 'URL READY';
+      snapIdLabel.textContent = `ID Video: ${info.videoId}`;
+      snapMeta.textContent =
+        `Host: ${info.host}\n` +
+        `Link Bersih: ${info.cleanUrl}`;
+    });
+
+    document.getElementById('snapTempel').addEventListener('click', async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip) {
+          snapInput.value = clip.trim();
+          document.getElementById('snapProses').click();
+        }
+      } catch {
+        snapInput.focus();
+      }
+    });
+
+    document.getElementById('snapCopyClean').addEventListener('click', async () => {
+      const target = currentCleanUrl || snapInput.value.trim();
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target);
+        snapMeta.textContent = `Tersalin ke clipboard:\n${target}`;
+      } catch {
+        snapMeta.textContent = `Salin manual link ini:\n${target}`;
+      }
+    });
+
+    document.getElementById('snapOpenMedia').addEventListener('click', () => {
+      const info = parseSnapInput(currentCleanUrl || snapInput.value);
+      if (!info.ok) return;
+      window.open(info.cleanUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('snapClear').addEventListener('click', () => {
+      snapInput.value = '';
+      currentCleanUrl = '';
+      snapCard.classList.remove('show');
+    });
+
+    // GENERATOR
+    document.getElementById('pRange').addEventListener('input', e => {
+      document.getElementById('pNum').textContent = e.target.value;
+    });
+    document.getElementById('buatPw').addEventListener('click', () => {
+      const n = Number(document.getElementById('pRange').value);
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+      let out = '';
+      for (let i = 0; i < n; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById('genHasil').textContent = out;
+    });
+    document.getElementById('buatUuid').addEventListener('click', () => {
+      const id = (crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0;
+            return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+          });
+      document.getElementById('genHasil').textContent = id;
+    });
+  </script>
+</body>
+</html>
